@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: saleor
+      POSTGRES_PASSWORD: saleor
+      POSTGRES_DB: saleor
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7.0-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    image: ghcr.io/saleor/saleor:3.22
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    env_file:
+      - backend.env
+      - common.env
+    environment:
+      ALLOWED_CLIENT_HOSTS: "localhost,localhost:3000"
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000"
+    restart: always
+
+  dashboard:
+    image: ghcr.io/saleor/saleor-dashboard:latest
+    ports:
+      - "9000:80"
+    depends_on:
+      - api
+    restart: always
+
+  storefront:
+    build:
+      context: ./storefront
+      args:
+        NEXT_PUBLIC_API_URI: "http://api:8000/graphql/"
+        NEXT_PUBLIC_STOREFRONT_URL: "http://localhost:3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: always
+
+volumes:
+  db-data:

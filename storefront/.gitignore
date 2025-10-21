@@ -1,0 +1,26 @@
+cat > .gitignore << 'EOF'
+# Python / Django
+__pycache__/
+*.pyc
+*.pyo
+*.db
+media/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.vscode/
+.env
+.env.*
+
+# Docker
+*.log
+docker-compose.override.yml
+
+# System files
+.DS_Store
+Thumbs.db
+EOF
